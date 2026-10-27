@@ -1,6 +1,6 @@
 import json
 import sys
-import time
+#import time
 from faceit_client import get
 from pathlib import Path
 
@@ -47,6 +47,6 @@ if __name__ == "__main__":
         sys.exit(1)
     command, value = sys.argv[1], sys.argv[2]
     if command == "top":
-        pull_top_players(value, num_players=3, matches_per_player=10)
+        pull_top_players(value, num_players=20, matches_per_player=100)
     else:
         print(f"Unknown command: {command}")
