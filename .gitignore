@@ -5,3 +5,4 @@ data/processed/
 __pycache__/
 *.dem
 .ipynb_checkpoints/
+data/demos/

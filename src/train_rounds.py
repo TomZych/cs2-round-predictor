@@ -21,7 +21,7 @@ FIG_DIR = ROOT / "report" / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 PRO_CSV = PROCESSED_DIR / "rounds_pro.csv"
-FACEIT_CSV = PROCESSED_DIR / "rounds_faceit.csv"
+HUE_CSV = PROCESSED_DIR / "rounds_hue.csv"  # Hue's Valve matchmaking demos (parse_demos.py)
 
 # Features the models see; IDs, the map name and the label are excluded
 NUMERIC_FEATURES = [
@@ -136,20 +136,20 @@ def multi_seed(df, seeds=(1, 2, 3, 4, 5)):
     summary.to_csv(PROCESSED_DIR / "multiseed_rounds.csv")
 
 
-# Train on all pro rounds and test on FACEIT rounds; skipped if the FACEIT table is missing
-def faceit_test(pro_df):
-    faceit_df = load_rounds(FACEIT_CSV)
-    if faceit_df is None:
-        print("Skipping pro -> FACEIT test")
+# Train on all pro rounds and test on Hue's matchmaking rounds; skipped if that table is missing
+def matchmaking_test(pro_df):
+    mm_df = load_rounds(HUE_CSV)
+    if mm_df is None:
+        print("Skipping pro -> matchmaking test")
         return
     X_train, y_train = build_xy(pro_df)
-    X_test, y_test = build_xy(faceit_df, columns=X_train.columns)
-    print(f"\nPro -> FACEIT: train {len(X_train)} rounds, test {len(X_test)} rounds")
+    X_test, y_test = build_xy(mm_df, columns=X_train.columns)
+    print(f"\nPro -> matchmaking: train {len(X_train)} rounds, test {len(X_test)} rounds")
     results, _ = fit_and_score(X_train, y_train, X_test, y_test)
-    pd.DataFrame(results).to_csv(PROCESSED_DIR / "results_faceit_rounds.csv", index=False)
+    pd.DataFrame(results).to_csv(PROCESSED_DIR / "results_hue_rounds.csv", index=False)
 
 
-# Run the main grouped split, the 5-seed check, and the optional FACEIT test
+# Run the main grouped split, the 5-seed check, and the optional matchmaking test
 def main():
     df = load_rounds(PRO_CSV)
     if df is None:
@@ -168,7 +168,7 @@ def main():
     print("Saved results_rounds.csv and calibration_rounds.png")
 
     multi_seed(df)
-    faceit_test(df)
+    matchmaking_test(df)
 
 
 if __name__ == "__main__":
