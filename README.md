@@ -33,6 +33,34 @@ python src/analysis.py         # -> ablation, learning curve, importance, breakd
 
 The CSVs are saved to `data/processed/`, and the figures to `report/figures/`. If there are no demos, `train_rounds.py` skips the matchmaking test.
 
+## Live demo (round-by-round predictions on one demo)
+
+`demo.py` parses one raw `.dem` file, trains XGBoost on all the pro rounds, and prints each round's win probability next to the actual result. It takes about 2 seconds. It needs `data/processed/rounds_pro.csv`, so run `python src/round_features.py` first.
+
+The presentation uses the Mirage 13–5 match. Copy it to a short name first (Windows):
+
+```powershell
+copy data\demos\hue\match730_003819928964428726787_0002965960_408.dem data\demos\mirage_demo.dem
+python src\demo.py data\demos\mirage_demo.dem
+```
+
+On macOS/Linux, the same steps are:
+
+```bash
+cp data/demos/hue/match730_003819928964428726787_0002965960_408.dem data/demos/mirage_demo.dem
+python src/demo.py data/demos/mirage_demo.dem
+```
+
+Copying to `data/demos/` doesn't affect `parse_demos.py`, which only reads `data/demos/hue/`. Any CS2 `.dem` path works, for example `python src/demo.py data/demos/hue/<file>.dem`.
+
+### Prep before presenting
+
+1. Open a terminal in the repo root and activate the venv (`.venv\Scripts\activate`). The prompt should show `(.venv)`.
+2. Make sure `data/processed/rounds_pro.csv` exists (`python src/round_features.py`) and that `data/demos/mirage_demo.dem` is in place.
+3. Run the demo once beforehand. The first run of the day loads the libraries more slowly.
+4. Enlarge the terminal font (Ctrl + scroll) so the table is readable from the back of the room.
+5. Backup: take a screenshot of the output. If the live run fails, show the screenshot or go back to the static demo slide.
+
 ## 2. FACEIT match-level study (optional)
 
 You need a FACEIT Data API key. Put it in a `.env` file in the repo root:
