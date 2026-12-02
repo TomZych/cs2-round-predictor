@@ -43,8 +43,8 @@ FACEIT_API_KEY=your_key_here
 
 ```bash
 python src/collect.py top_specific EU 100 100   # top 100 players x 100 matches -> data/raw/EU/*.json (also: NA)
-python src/features.py EU        # -> data/processed/matches_EU.csv
-python src/train.py EU           # -> results_EU.csv, multiseed_EU.csv, report/figures/calibration_EU.png
+python src/features.py EU                       # -> data/processed/matches_EU.csv
+python src/train.py EU                          # -> results_EU.csv, multiseed_EU.csv, report/figures/calibration_EU.png
 ```
 
 `data/` and `.env` are gitignored, so you have to generate them locally.
