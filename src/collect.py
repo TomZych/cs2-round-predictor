@@ -45,8 +45,13 @@ if __name__ == "__main__":
     if len(sys.argv) < 3:
         print('Usage: python src/collect.py search "name" | pull <hub_id> | top <region>')
         sys.exit(1)
-    command, value = sys.argv[1], sys.argv[2]
+    command, region = sys.argv[1], sys.argv[2]
     if command == "top":
-        pull_top_players(value, num_players=100, matches_per_player=100)
+        pull_top_players(region, num_players=20, matches_per_player=100)
+    elif command == "top_specific":
+        if len(sys.argv) < 5:
+            print("top_specific: <region> <numplayers> <matchesperplayer>")
+            sys.exit(1)
+        pull_top_players(region, int(sys.argv[3]), int(sys.argv[4])) 
     else:
         print(f"Unknown command: {command}")
