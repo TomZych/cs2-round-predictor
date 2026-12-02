@@ -31,6 +31,27 @@ NUMERIC_FEATURES = [
 ]
 SCORE_FEATURES = ["ct_score", "t_score"]
 
+# Fixed color per model (validated categorical palette), shared by every report figure
+MODEL_COLORS = {
+    "Logistic regression": "#257de0",
+    "Random forest": "#f47230",
+    "XGBoost": "#00b894",
+    "Score-only LR": "#f2a600",
+    "Gaussian NB": "#ee7fac",
+}
+INK, GRID, AXIS = "#2b2b2b", "#e7e7e7", "#c2c2c2"
+
+
+# Apply the shared figure style: faint grid behind the data, no top/right spines
+def style_axes(ax):
+    ax.grid(color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(AXIS)
+    ax.tick_params(colors=INK, labelsize=8)
+
 
 # Read a round table CSV and drop rows with missing values; return None if the file is absent
 def load_rounds(path):
@@ -93,19 +114,20 @@ def group_split(df, seed, test_size=0.2):
 
 # Plot predicted probability against observed CT win rate for each model
 def plot_calibration(y_true, probs_by_name):
-    plt.figure(figsize=(6, 6))
-    plt.plot([0, 1], [0, 1], "k--", label="Perfectly calibrated")
+    fig, ax = plt.subplots(figsize=(4.2, 4.2))
+    ax.plot([0, 1], [0, 1], color=AXIS, linestyle="--", linewidth=1, label="Perfectly calibrated")
     for name, probs in probs_by_name.items():
         if name == "Class prior":
             continue
         frac_true, mean_pred = calibration_curve(y_true, probs, n_bins=10, strategy="quantile")
-        plt.plot(mean_pred, frac_true, marker="o", label=name)
-    plt.xlabel("Mean predicted probability (CT wins round)")
-    plt.ylabel("Actual fraction CT won")
-    plt.title("Calibration (pro rounds, held-out matches)")
-    plt.legend()
-    plt.savefig(FIG_DIR / "calibration_rounds.png", dpi=200, bbox_inches="tight")
-    plt.close()
+        ax.plot(mean_pred, frac_true, marker="o", markersize=4, linewidth=1.6,
+                color=MODEL_COLORS[name], label=name)
+    style_axes(ax)
+    ax.set_xlabel("Mean predicted P(CT wins round)", color=INK, fontsize=9)
+    ax.set_ylabel("Observed CT win rate", color=INK, fontsize=9)
+    ax.legend(fontsize=7.5, frameon=False)
+    fig.savefig(FIG_DIR / "calibration_rounds.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
 
 
 # Repeat the grouped split over several seeds and save mean/std metrics per model
